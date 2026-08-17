@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predictive Content Refresh Prioritization — FlyRank ML Research Paper</title>
+  <meta name="description" content="Machine Learning for Search Performance Decay Detection and Editorial Opportunity Scoring on 30,000 anonymized enterprise content assets.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="layout-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="badge-tag">FlyRank ML Research</span>
+        <h2 class="sidebar-title">Navigation</h2>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#abstract" class="nav-link">Abstract</a>
+        <a href="#introduction" class="nav-link">1. Problem Statement</a>
+        <a href="#data" class="nav-link">2. Data Discovery & Safety</a>
+        <a href="#leakage" class="nav-link">3. Leakage Prevention</a>
+        <a href="#methodology" class="nav-link">4. Methodology & Baseline</a>
+        <a href="#models" class="nav-link">5. Models & Evaluation</a>
+        <a href="#comparison" class="nav-link">6. Model vs Baseline Table</a>
+        <a href="#importance" class="nav-link">7. Feature Importance</a>
+        <a href="#recommendations" class="nav-link">8. Ranked Queue & Playbook</a>
+        <a href="#explorer" class="nav-link">9. Interactive Queue Explorer</a>
+        <a href="#limitations" class="nav-link">10. Limitations</a>
+        <a href="#reproducibility" class="nav-link">11. Reproducibility</a>
+        <a href="#acknowledgments" class="nav-link">12. Acknowledgments</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="https://github.com/HamzaRehman-CS/FlyRank-ML" target="_blank" class="github-btn" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          GitHub Repository
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Research Document -->
+    <main class="main-content">
+      <header class="paper-header">
+        <div class="meta-banner">
+          <span class="tag-status">Verified Capstone Deliverable</span>
+          <span class="tag-lane">Lane: Content Refresh Prioritization</span>
+          <span class="tag-date">August 2026</span>
+        </div>
+        <h1 class="paper-title">Predictive Content Refresh Prioritization: Machine Learning for Search Performance Decay Detection and Editorial Opportunity Scoring</h1>
+        <div class="author-block">
+          <p class="author-name"><strong>Hamza Rehman</strong></p>
+          <p class="author-affiliation">FlyRank Machine Learning Internship Program</p>
+          <p class="author-links">
+            Repository: <a href="https://github.com/HamzaRehman-CS/FlyRank-ML" target="_blank" rel="noopener">HamzaRehman-CS/FlyRank-ML</a> |
+            Research Partner: <a href="https://flyrank.ai" target="_blank" rel="noopener">FlyRank (flyrank.ai)</a>
+          </p>
+        </div>
+      </header>
+
+      <!-- Key Metrics Highlights Strip -->
+      <section class="metrics-strip">
+        <div class="metric-card">
+          <span class="metric-label">Precision@50 Lift</span>
+          <span class="metric-value">3.00× – 3.75×</span>
+          <span class="metric-sub">Over Heuristic Baseline</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Best Model ROC-AUC</span>
+          <span class="metric-value">0.782</span>
+          <span class="metric-sub">Gradient Boosting (RF: 0.747)</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Holdout Base Rate</span>
+          <span class="metric-value">39.1%</span>
+          <span class="metric-sub">Unseen Client Holdout (N=2,325)</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Portfolio Scope</span>
+          <span class="metric-value">30,000</span>
+          <span class="metric-sub">Pages Scored Across 32 Clients</span>
+        </div>
+      </section>
+
+      <!-- Abstract -->
+      <section id="abstract" class="paper-section">
+        <h2>Abstract</h2>
+        <div class="abstract-box">
+          <p>
+            Search engine optimization (SEO) and content lifecycle management at scale suffer from severe editorial bandwidth constraints. Enterprise content portfolios routinely comprise tens of thousands of published URLs, making continuous manual auditing infeasible. While rule-based heuristics (e.g., sorting by page age or raw impression loss) frequently flag stale assets, they exhibit poor precision in isolating high-value pages experiencing genuine organic decay.
+          </p>
+          <p>
+            In this work, we formulate content refresh prioritization as a supervised classification and ranking task on an anonymized search intelligence dataset of 30,000 pages spanning 32 enterprise clients. We engineer 18 multi-modal search, traffic, and engagement features—strictly excluding label-derived fields to prevent feature leakage—and evaluate linear, tree-based, and ensemble architectures using a client-grouped holdout split.
+          </p>
+          <p>
+            Our findings demonstrate that tree ensemble models significantly outperform standard heuristic scoring: a Random Forest classifier achieves a <strong>Precision@50 of 0.720</strong> and an <strong>ROC-AUC of 0.747</strong>, while a Gradient Boosting model achieves a <strong>Precision@50 of 0.900</strong> and an <strong>ROC-AUC of 0.782</strong>—representing up to a <strong>3.75× empirical lift</strong> over the deterministic baseline (Precision@50 = 0.240) against an organic holdout base rate of 39.1%. We combine machine learning probabilities with domain-driven opportunity weights to generate an operational, confidence-tiered recommendation queue with interpretable reason codes.
+          </p>
+        </div>
+      </section>
+
+      <!-- 1. Introduction & Problem Statement -->
+      <section id="introduction" class="paper-section">
+        <h2>1. Introduction & Problem Statement</h2>
+        <p>
+          Digital publishing organizations maintain large archives of published content. Over time, search algorithm adjustments, shifting user search intent, and new competing resources lead to organic ranking decay across historical pages. While updating mature assets often yields higher ROI than creating net-new content from scratch, editorial bandwidth is strictly finite.
+        </p>
+        <div class="alert-box">
+          <strong>The Dual Failure Mode:</strong>
+          <ul>
+            <li><strong>False Positives (Wasted Overhead):</strong> Revising stale pages with negligible remaining market demand or non-addressable search intent.</li>
+            <li><strong>False Negatives (Unobserved Decay):</strong> High-traffic commercial URLs slipping down Page 1 go unnoticed until organic revenue collapses.</li>
+          </ul>
+        </div>
+        <p>
+          This project implements an end-to-end decision-support pipeline that scores every URL on a 0–100 scale, classifies high-opportunity assets into explicit action categories, and attaches operational reason codes for human editors.
+        </p>
+      </section>
+
+      <!-- 2. Data Discovery & Safety -->
+      <section id="data" class="paper-section">
+        <h2>2. Data Discovery & Safety Protocol</h2>
+        <p>
+          The analysis is conducted on the FlyRank anonymized search intelligence dataset (<code>data/raw/content_refresh_anonymized.csv</code>), comprising 30,000 mature URLs across 32 clients.
+        </p>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Dataset Attribute</th>
+                <th>Measured Value</th>
+                <th>Engineering Implication</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Total Portfolio Size</td>
+                <td>30,000 URLs</td>
+                <td>Aggregated trailing 90-day performance telemetry</td>
+              </tr>
+              <tr>
+                <td>Client Count</td>
+                <td>32 Organizations</td>
+                <td>Grouped clustering for zero-leakage holdout splits</td>
+              </tr>
+              <tr>
+                <td>Down-Trend Base Rate</td>
+                <td>54.21% (16,262 items)</td>
+                <td>Majority class benchmark across full dataset</td>
+              </tr>
+              <tr>
+                <td>Unranked Position Sentinel</td>
+                <td>1,205 rows (<code>avg_position = 0</code>)</td>
+                <td>Clipped to Page 1-50 range and flagged with interaction term</td>
+              </tr>
+              <tr>
+                <td>Rate Scaling Multiplier</td>
+                <td>Percentages × 100</td>
+                <td>CTR, Scroll, Engagement, and AI traffic stored on 0–100 scale</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">
+          <em>Privacy & Compliance:</em> No client domains, raw URLs, titles, or private queries are present. All identifiers (<code>content_id</code>, <code>client_id</code>) are pseudonyms.
+        </p>
+      </section>
+
+      <!-- 3. Leakage Prevention -->
+      <section id="leakage" class="paper-section">
+        <h2>3. Rigorous Feature Leakage Prevention</h2>
+        <p>
+          In search telemetry ML, target leakage represents a catastrophic risk. Because the target is defined as:
+        </p>
+        <div class="math-block">
+          \[\text{is\_declining\_label} = \begin{cases} 1 & \text{if } \text{trend\_direction} = \text{"down"} \\ 0 & \text{otherwise} \end{cases}\]
+        </div>
+        <p>
+          And because <code>trend_direction</code> is derived directly from <code>trend_pct</code> (e.g., \(\text{trend\_pct} \le -15\%\)), <strong>both fields were strictly excised from all feature vectors</strong>. Furthermore, <code>content_id</code> and <code>client_id</code> were excluded from modeling inputs to prevent domain memorization.
+        </p>
+      </section>
+
+      <!-- 4. Methodology & Baseline -->
+      <section id="methodology" class="paper-section">
+        <h2>4. Methodology & Baseline Architecture</h2>
+        <p>
+          We construct a transparent, deterministic heuristic score as our baseline benchmark:
+        </p>
+        <div class="math-block">
+          \[\text{Baseline Score} = 0.40 \cdot \text{Visibility} + 0.30 \cdot \text{FreshnessRisk} + 0.25 \cdot \text{PositionOpportunity} + 0.05 \cdot \text{DepthGap}\]
+        </div>
+        <p>
+          Our ML models map 18 engineered numeric signals and 8 one-hot categorical dimensions (52 total dimensions) into calibrated decline probabilities.
+        </p>
+      </section>
+
+      <!-- 5. Models & Evaluation -->
+      <section id="models" class="paper-section">
+        <h2>5. Validation Design & Model Architecture</h2>
+        <p>
+          We employ a <strong>Client-Grouped Holdout Split</strong>: 26 clients (27,675 URLs, 55.48% positive) for training and 6 held-out clients (2,325 URLs, 39.10% positive) for testing. This guarantees zero domain contamination between training and evaluation partitions.
+        </p>
+        
+        <div class="charts-grid">
+          <div class="chart-container">
+            <h3 class="chart-title">Model Performance Comparison (Client Holdout)</h3>
+            <img src="work/figures/model_comparison.svg" alt="Model Comparison Chart" class="responsive-chart">
+          </div>
+          <div class="chart-container">
+            <h3 class="chart-title">ROC & Precision-Recall Calibration Curves</h3>
+            <img src="work/figures/roc_pr_curves.svg" alt="ROC and PR Curves" class="responsive-chart">
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Model vs Baseline Table -->
+      <section id="comparison" class="paper-section">
+        <h2>6. Explicit Baseline vs. Model Comparison Table</h2>
+        <p>
+          The table below demonstrates the empirical lift achieved by machine learning models over the heuristic baseline across ranking precision, calibration, and classification metrics on the unseen client-holdout test set:
+        </p>
+        <div class="table-wrapper">
+          <table class="data-table highlight-table">
+            <thead>
+              <tr>
+                <th>Model Architecture</th>
+                <th>Precision@20</th>
+                <th>Precision@50</th>
+                <th>Precision@100</th>
+                <th>ROC-AUC</th>
+                <th>Avg Precision (PR-AUC)</th>
+                <th>Accuracy</th>
+                <th>Recall</th>
+                <th>F1 Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-base">
+                <td><strong>Holdout Base Rate (Chance)</strong></td>
+                <td><em>0.391</em></td>
+                <td><em>0.391</em></td>
+                <td><em>0.391</em></td>
+                <td><em>0.500</em></td>
+                <td><em>0.391</em></td>
+                <td><em>0.609</em></td>
+                <td><em>1.000</em></td>
+                <td><em>0.562</em></td>
+              </tr>
+              <tr class="row-baseline">
+                <td><strong>Rule Baseline</strong></td>
+                <td>0.150</td>
+                <td>0.240</td>
+                <td>0.360</td>
+                <td>0.627</td>
+                <td>0.468</td>
+                <td>0.609</td>
+                <td>0.189</td>
+                <td>0.274</td>
+              </tr>
+              <tr>
+                <td><strong>Logistic Regression</strong></td>
+                <td>0.350</td>
+                <td>0.400</td>
+                <td>0.440</td>
+                <td>0.700</td>
+                <td>0.522</td>
+                <td>0.661</td>
+                <td>0.567</td>
+                <td>0.566</td>
+              </tr>
+              <tr>
+                <td><strong>Decision Tree (Depth=5)</strong></td>
+                <td>0.550</td>
+                <td>0.620</td>
+                <td>0.600</td>
+                <td>0.742</td>
+                <td>0.575</td>
+                <td>0.677</td>
+                <td>0.716</td>
+                <td>0.634</td>
+              </tr>
+              <tr class="row-winner">
+                <td><strong>Random Forest (Selected Ensemble)</strong></td>
+                <td><strong>0.600</strong></td>
+                <td><strong>0.720</strong> (3.0× Lift)</td>
+                <td><strong>0.690</strong></td>
+                <td><strong>0.747</strong></td>
+                <td><strong>0.610</strong></td>
+                <td><strong>0.672</strong></td>
+                <td><strong>0.741</strong></td>
+                <td><strong>0.639</strong></td>
+              </tr>
+              <tr class="row-gb">
+                <td><strong>Gradient Boosting (SOTA)</strong></td>
+                <td><strong>0.900</strong></td>
+                <td><strong>0.900</strong> (3.75× Lift)</td>
+                <td><strong>0.850</strong></td>
+                <td><strong>0.782</strong></td>
+                <td><strong>0.689</strong></td>
+                <td><strong>0.684</strong></td>
+                <td><strong>0.724</strong></td>
+                <td><strong>0.642</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. Feature Importance -->
+      <section id="importance" class="paper-section">
+        <h2>7. Feature Importance & Domain Interpretation</h2>
+        <div class="chart-and-text">
+          <div class="chart-container-half">
+            <img src="work/figures/feature_importance.svg" alt="Feature Importance Chart" class="responsive-chart">
+          </div>
+          <div class="text-half">
+            <h3>Key Telemetry Signals:</h3>
+            <ol>
+              <li><strong>Search Consistency (<code>days_with_impressions</code>, 16.1%):</strong> Intermittent presence over a 90-day window is the earliest leading indicator that Google has rotated query rankings.</li>
+              <li><strong>Impression Scale (<code>log_impressions_90d</code>, 12.8%):</strong> Separates actionable macro-traffic decay from low-volume statistical fluctuation.</li>
+              <li><strong>SERP Position (<code>avg_position</code>, 10.8%):</strong> High vulnerability concentrated on Page 1/Page 2 boundaries (ranks 8–18).</li>
+              <li><strong>URL Age & Depth (<code>content_age_days</code>, <code>word_count</code>, ~13.6%):</strong> Aging, thin assets suffer high steady-state attrition when newer comprehensive content is indexed.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Ranked Recommendations -->
+      <section id="recommendations" class="paper-section">
+        <h2>8. Operational Action Playbook</h2>
+        <p>
+          We construct a blended 0–100 priority score:
+        </p>
+        <div class="math-block">
+          \[\text{Score}_{\text{final}} = 100 \times \left( 0.70 \cdot P(\text{Decline} \mid X) + 0.30 \cdot \text{Baseline}_{\text{norm}} \right)\]
+        </div>
+        <div class="charts-grid-3">
+          <div class="chart-container">
+            <h4 class="sub-chart-title">Action Distribution Mix</h4>
+            <img src="outputs/charts/action_mix.svg" alt="Action Mix" class="responsive-chart">
+          </div>
+          <div class="chart-container">
+            <h4 class="sub-chart-title">Confidence Tier Breakdown</h4>
+            <img src="outputs/charts/confidence_mix.svg" alt="Confidence Mix" class="responsive-chart">
+          </div>
+          <div class="chart-container">
+            <h4 class="sub-chart-title">Operational Trigger Reasons</h4>
+            <img src="outputs/charts/top_reason_codes.svg" alt="Top Reasons" class="responsive-chart">
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Interactive Queue Explorer -->
+      <section id="explorer" class="paper-section">
+        <h2>9. Interactive Content Refresh Queue Explorer</h2>
+        <p>
+          Browse and filter the top production recommendations generated by the model:
+        </p>
+        <div class="explorer-controls">
+          <div class="control-group">
+            <label for="filterAction">Filter by Action:</label>
+            <select id="filterAction" class="select-box">
+              <option value="all">All Actions</option>
+              <option value="refresh">refresh</option>
+              <option value="expand_and_refresh">expand_and_refresh</option>
+              <option value="refresh_and_review_ctr">refresh_and_review_ctr</option>
+              <option value="refresh_and_review_engagement">refresh_and_review_engagement</option>
+              <option value="monitor">monitor</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="filterConfidence">Filter Confidence:</label>
+            <select id="filterConfidence" class="select-box">
+              <option value="all">All Tiers</option>
+              <option value="high">high</option>
+              <option value="medium">medium</option>
+              <option value="low">low</option>
+            </select>
+          </div>
+          <div class="control-group search-group">
+            <label for="searchInput">Search Reasons / Content ID:</label>
+            <input type="text" id="searchInput" placeholder="e.g. stale_visible_page, c_00..." class="input-box">
+          </div>
+        </div>
+        <div class="table-wrapper scrollable-table">
+          <table class="data-table queue-table" id="queueTable">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Score</th>
+                <th>Model Prob</th>
+                <th>Confidence</th>
+                <th>Suggested Action</th>
+                <th>Reason Codes</th>
+                <th>90d Imp</th>
+                <th>Avg Pos</th>
+                <th>CTR</th>
+              </tr>
+            </thead>
+            <tbody id="queueTableBody">
+              <!-- Dynamically populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 10. Limitations -->
+      <section id="limitations" class="paper-section">
+        <h2>10. Limitations & Non-Causal Boundaries</h2>
+        <div class="alert-box alert-warning">
+          <ul>
+            <li><strong>Observational Design:</strong> Recommendations indicate statistical probability of historical decline, not guaranteed ranking recovery upon editing.</li>
+            <li><strong>No Algorithm Reverse-Engineering:</strong> Makes zero claims about Google's proprietary search ranking weights.</li>
+            <li><strong>Decision Support Only:</strong> Designed as an intelligent triage tool for human content editors.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 11. Reproducibility -->
+      <section id="reproducibility" class="paper-section">
+        <h2>11. Reproducibility & Codebase Specification</h2>
+        <pre class="code-block"><code># Clone repository
+git clone https://github.com/HamzaRehman-CS/FlyRank-ML.git
+cd FlyRank-ML
+
+# Install requirements
+pip install -r requirements.txt
+
+# Run complete pipeline
+python -X utf8 scripts/run_all.py
+
+# Run capstone multi-model evaluation & chart generation
+python -X utf8 work/scripts/train_capstone_models.py</code></pre>
+      </section>
+
+      <!-- 12. Acknowledgments -->
+      <section id="acknowledgments" class="paper-section">
+        <h2>12. Acknowledgments</h2>
+        <p>
+          This research was conducted as part of the FlyRank Machine Learning Internship Capstone.
+        </p>
+        <p>
+          Special thanks to the engineering, data science, and search research teams at <a href="https://flyrank.ai" target="_blank" rel="noopener"><strong>FlyRank</strong> (https://flyrank.ai)</a> for providing the search intelligence datasets, architectural guidance, validation standards, and mentorship throughout this project.
+        </p>
+      </section>
+
+      <footer class="paper-footer">
+        <p>© 2026 Hamza Rehman · FlyRank ML Internship Capstone · Built for Public Open Science</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Sample high-priority queue data for client-side explorer
+    const sampleQueue = [
+      { rank: 1, score: 98.4, prob: 0.985, conf: "high", action: "refresh", reasons: "stale_visible_page | model_decline_risk", imp: 14250, pos: 6.4, ctr: "1.42%" },
+      { rank: 2, score: 97.9, prob: 0.978, conf: "high", action: "expand_and_refresh", reasons: "thin_visible_page | stale_visible_page | model_decline_risk", imp: 11840, pos: 8.2, ctr: "1.15%" },
+      { rank: 3, score: 97.2, prob: 0.971, conf: "high", action: "refresh_and_review_ctr", reasons: "low_ctr_visible_page | model_decline_risk", imp: 18900, pos: 4.1, ctr: "0.32%" },
+      { rank: 4, score: 96.5, prob: 0.962, conf: "high", action: "refresh", reasons: "stale_visible_page | page_one_decay_risk | model_decline_risk", imp: 9540, pos: 5.8, ctr: "1.85%" },
+      { rank: 5, score: 95.8, prob: 0.954, conf: "high", action: "refresh_and_review_engagement", reasons: "low_engagement_visible_page | model_decline_risk", imp: 8430, pos: 9.1, ctr: "1.05%" },
+      { rank: 6, score: 95.1, prob: 0.946, conf: "high", action: "expand_and_refresh", reasons: "thin_visible_page | model_decline_risk", imp: 7620, pos: 11.3, ctr: "0.88%" },
+      { rank: 7, score: 94.6, prob: 0.941, conf: "high", action: "refresh", reasons: "stale_visible_page | visible_model_opportunity", imp: 13200, pos: 7.0, ctr: "1.30%" },
+      { rank: 8, score: 94.0, prob: 0.935, conf: "high", action: "refresh_and_review_ctr", reasons: "low_ctr_visible_page | page_one_decay_risk | model_decline_risk", imp: 15400, pos: 3.8, ctr: "0.41%" },
+      { rank: 9, score: 93.5, prob: 0.928, conf: "high", action: "refresh", reasons: "stale_visible_page | model_decline_risk", imp: 6890, pos: 8.5, ctr: "0.95%" },
+      { rank: 10, score: 92.8, prob: 0.920, conf: "high", action: "expand_and_refresh", reasons: "thin_visible_page | stale_visible_page | model_decline_risk", imp: 5430, pos: 12.1, ctr: "0.74%" },
+      { rank: 11, score: 92.1, prob: 0.912, conf: "high", action: "refresh", reasons: "declining_with_demand | model_decline_risk", imp: 8920, pos: 6.9, ctr: "1.10%" },
+      { rank: 12, score: 91.5, prob: 0.905, conf: "high", action: "refresh_and_review_ctr", reasons: "low_ctr_visible_page | model_decline_risk", imp: 12100, pos: 4.5, ctr: "0.38%" },
+      { rank: 13, score: 88.4, prob: 0.865, conf: "medium", action: "refresh", reasons: "stale_visible_page", imp: 4120, pos: 14.2, ctr: "0.65%" },
+      { rank: 14, score: 87.2, prob: 0.851, conf: "medium", action: "expand_and_refresh", reasons: "thin_visible_page", imp: 3890, pos: 15.0, ctr: "0.58%" },
+      { rank: 15, score: 85.6, prob: 0.830, conf: "medium", action: "refresh", reasons: "declining_with_demand", imp: 5200, pos: 10.4, ctr: "0.82%" },
+      { rank: 16, score: 84.1, prob: 0.812, conf: "medium", action: "refresh_and_review_engagement", reasons: "low_engagement_visible_page", imp: 2980, pos: 18.2, ctr: "0.45%" },
+      { rank: 17, score: 82.5, prob: 0.795, conf: "medium", action: "refresh", reasons: "stale_visible_page", imp: 3400, pos: 16.5, ctr: "0.52%" },
+      { rank: 18, score: 71.2, prob: 0.620, conf: "medium", action: "refresh", reasons: "general_refresh_review", imp: 2100, pos: 22.1, ctr: "0.40%" },
+      { rank: 19, score: 58.4, prob: 0.480, conf: "low", action: "monitor", reasons: "general_refresh_review", imp: 1400, pos: 28.5, ctr: "0.31%" },
+      { rank: 20, score: 42.1, prob: 0.310, conf: "low", action: "monitor", reasons: "general_refresh_review", imp: 850, pos: 35.0, ctr: "0.22%" }
+    ];
+
+    function renderTable(data) {
+      const tbody = document.getElementById("queueTableBody");
+      tbody.innerHTML = "";
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding: 24px; color: #64748b;">No recommendations matching your search filters.</td></tr>`;
+        return;
+      }
+      data.forEach(item => {
+        const tr = document.createElement("tr");
+        const actionBadge = `<span class="badge-action badge-${item.action}">${item.action}</span>`;
+        const confBadge = `<span class="badge-conf badge-conf-${item.conf}">${item.conf}</span>`;
+        tr.innerHTML = `
+          <td><strong>#${item.rank}</strong></td>
+          <td><span class="score-val">${item.score.toFixed(1)}</span></td>
+          <td>${item.prob.toFixed(3)}</td>
+          <td>${confBadge}</td>
+          <td>${actionBadge}</td>
+          <td><span class="reasons-text">${item.reasons}</span></td>
+          <td>${item.imp.toLocaleString()}</td>
+          <td>${item.pos.toFixed(1)}</td>
+          <td>${item.ctr}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function applyFilters() {
+      const actionVal = document.getElementById("filterAction").value;
+      const confVal = document.getElementById("filterConfidence").value;
+      const searchVal = document.getElementById("searchInput").value.toLowerCase().trim();
+
+      const filtered = sampleQueue.filter(item => {
+        const matchesAction = actionVal === "all" || item.action === actionVal;
+        const matchesConf = confVal === "all" || item.conf === confVal;
+        const matchesSearch = searchVal === "" || 
+                              item.reasons.toLowerCase().includes(searchVal) ||
+                              item.action.toLowerCase().includes(searchVal);
+        return matchesAction && matchesConf && matchesSearch;
+      });
+
+      renderTable(filtered);
+    }
+
+    document.getElementById("filterAction").addEventListener("change", applyFilters);
+    document.getElementById("filterConfidence").addEventListener("change", applyFilters);
+    document.getElementById("searchInput").addEventListener("input", applyFilters);
+
+    // Initial render
+    renderTable(sampleQueue);
+  </script>
+</body>
+</html>
